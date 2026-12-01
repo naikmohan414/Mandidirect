@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  background-color: #ffffff;
+}
+
+/* Prevent iOS Safari auto-zoom when tapping mobile inputs/selects */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Golden Harvest Wheat Hero Backdrop (falls back gracefully to rich sunlit amber gradient) */
+.harvest-hero-bg {
+  background-color: #5c3306;
+  background-image:
+    linear-gradient(180deg, rgba(46, 23, 3, 0.5) 0%, rgba(124, 69, 6, 0.28) 55%, rgba(42, 20, 3, 0.62) 100%),
+    url('/hero-harvest.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+/* Signature editorial divider from reference photo: gold line + 3 green squares */
+.editorial-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.editorial-divider::before,
+.editorial-divider::after {
+  content: '';
+  height: 2px;
+  width: 64px;
+  background: linear-gradient(90deg, transparent, #e0a422, #d48f08);
+}
+
+.editorial-divider::after {
+  background: linear-gradient(90deg, #d48f08, #e0a422, transparent);
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 34s linear infinite;
+}
+
+.animate-ticker:hover {
+  animation-play-state: paused;
+}
+
+@keyframes flash-green {
+  0% {
+    background-color: rgba(20, 108, 46, 0.25);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.bid-flash {
+  animation: flash-green 1.6s ease-out;
+}

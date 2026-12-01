@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MandiDirect — Direct Farmer-to-Market Trading &amp; Live Bidding (HTML5)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #fff; color: #0f172a; }
+    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    .harvest-hero {
+      background-image: linear-gradient(180deg, rgba(59,33,9,.62) 0%, rgba(74,44,12,.38) 45%, rgba(59,33,9,.72) 100%), url('./hero-harvest.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .editorial-divider {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .editorial-divider::before, .editorial-divider::after {
+      content: ''; width: 52px; height: 2px; background: #e0a422;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="./engine.js"></script>
+</head>
+<body class="pb-20 md:pb-10">
+
+  <!-- ==================== STANDALONE PUBLIC QR TRACEABILITY PAGE (?trace=...) ==================== -->
+  <div id="standaloneTraceView" class="hidden min-h-screen bg-gradient-to-b from-amber-50 via-white to-emerald-50 p-4 sm:p-8">
+    <div id="standaloneTraceContent" class="mx-auto max-w-3xl"></div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="mainApp">
+    <!-- TOP HARVEST-BROWN NAVBAR + GOLDEN WHEAT HERO -->
+    <div class="harvest-hero relative text-white no-print">
+      <header class="sticky top-0 z-30 bg-[#3b2109]/95 border-b border-[#e0a422]/30 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <!-- Left Split Nav -->
+          <nav id="leftNav" class="hidden md:flex items-center gap-6 flex-1 justify-end pr-8 text-[11px] font-bold tracking-[0.15em] uppercase"></nav>
+
+          <!-- Centered Forest-Green Square Emblem with Gold Border -->
+          <button onclick="goHome()" class="flex items-center gap-2.5 group" title="MandiDirect Home">
+            <div class="flex h-10 w-10 items-center justify-center bg-[#146c2e] border-2 border-[#e0a422] shadow-md group-hover:scale-105 transition">
+              <span class="font-display text-2xl font-bold text-white leading-none">M</span>
+            </div>
+            <div class="md:hidden text-left">
+              <div class="font-display text-sm font-bold tracking-wider">MANDIDIRECT</div>
+              <div id="mobileUserSub" class="text-[10px] text-[#f4cf72] font-semibold">Direct Farmer Exchange</div>
+            </div>
+          </button>
+
+          <!-- Right Split Nav + Controls -->
+          <div class="hidden md:flex items-center gap-4 flex-1 pl-8 justify-between">
+            <nav id="rightNav" class="flex items-center gap-6 text-[11px] font-bold tracking-[0.15em] uppercase"></nav>
+            <div class="flex items-center gap-2">
+              <select id="langSelect" onchange="onLanguageChange(this.value)"
+                class="max-w-[125px] rounded border border-[#e0a422]/40 bg-[#2a1605] px-2 py-1 text-[11px] font-semibold text-white">
+              </select>
+              <button onclick="openAuthModal()"
+                class="rounded border border-[#e0a422]/70 bg-[#146c2e] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#198238]">
+                <span id="navUserBadge">Login / Switch</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Controls -->
+          <div class="flex md:hidden items-center gap-2">
+            <select id="mobileLangSelect" onchange="onLanguageChange(this.value)"
+              class="max-w-[90px] rounded border border-[#e0a422]/50 bg-[#2a1605] px-1.5 py-1.5 text-xs font-bold text-white"></select>
+            <button onclick="openAuthModal()"
+              class="rounded bg-[#146c2e] border border-[#e0a422]/70 px-2.5 py-1.5 text-xs font-bold text-[#f4cf72]">
+              Role
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- HERO CENTERPIECE -->
+      <section class="mx-auto max-w-5xl px-4 pt-8 pb-8 sm:pt-12 sm:pb-11">
+        <div class="mx-auto max-w-2xl bg-[#6c5a0d]/80 border border-[#e0a422]/35 px-6 py-7 sm:px-10 sm:py-9 text-center shadow-2xl">
+          <div class="inline-block border-b border-[#e0a422]/80 pb-1 text-[11px] font-bold tracking-[0.22em] uppercase text-[#f4cf72]">
+            GRAINS &bull; DIRECT FARMER EXCHANGE &bull; ₹0 FEES
+          </div>
+          <h1 class="mt-3 font-display text-xl sm:text-3xl font-semibold tracking-[0.08em] uppercase text-white">
+            DIRECT FARMER-TO-MARKET LIVE BIDDING
+          </h1>
+          <p class="mx-auto mt-3 max-w-xl text-xs sm:text-sm text-amber-50/95 leading-relaxed">
+            Zero middlemen, 22-language neural voice helper, XGBoost Past/Present/Future price forecasts,
+            live weather spoilage &amp; cold-storage advice, AI Crop Doctor, Govt MSP guardrails &amp; QR Traceability.
+          </p>
+          <div class="mt-5 flex items-center justify-center gap-2">
+            <span class="h-1.5 w-7 rounded-full bg-[#e0a422]"></span>
+            <span class="h-1.5 w-5 rounded-full bg-white/80"></span>
+            <span class="h-1.5 w-5 rounded-full bg-white/80"></span>
+          </div>
+        </div>
+
+        <!-- 3 Alternating Feature Cards (Green -> Amber -> Green) -->
+        <div class="mt-7 grid gap-4 md:grid-cols-3">
+          <button onclick="heroCard1Click()" class="bg-[#146c2e]/90 hover:bg-[#146c2e] border border-emerald-300/20 p-5 text-left text-white shadow-xl transition hover:-translate-y-0.5">
+            <div id="heroCard1Title" class="font-display text-sm font-bold tracking-[0.12em] uppercase">SELL CROP FREE (₹0)</div>
+            <p id="heroCard1Desc" class="mt-2 text-xs text-emerald-50/95 leading-relaxed">
+              List your harvest in 10 seconds with AI Vision quality grading &amp; let verified buyers bid competitively.
+            </p>
+          </button>
+          <button onclick="openCallModal()" class="bg-[#d48f08]/92 hover:bg-[#c58206] border border-amber-200/30 p-5 text-left text-white shadow-xl transition hover:-translate-y-0.5">
+            <div class="font-display text-sm font-bold tracking-[0.12em] uppercase">FREE CALL &bull; 1800-120-2474</div>
+            <p class="mt-2 text-xs text-amber-50/95 leading-relaxed">
+              22-language neural voice helper in Kannada, Hindi, Tamil &amp; more. Advises "Sell or Wait" &amp; completes actions!
+            </p>
+          </button>
+          <button onclick="switchTab('intel')" class="bg-[#146c2e]/90 hover:bg-[#146c2e] border border-emerald-300/20 p-5 text-left text-white shadow-xl transition hover:-translate-y-0.5">
+            <div class="font-display text-sm font-bold tracking-[0.12em] uppercase">AI RATES &amp; WEATHER</div>
+            <p class="mt-2 text-xs text-emerald-50/95 leading-relaxed">
+              Past, Present &amp; +14d XGBoost price forecasts + Live Weather Spoilage &amp; Cold-Storage profit math.
+            </p>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toastBox" class="hidden fixed left-1/2 top-20 z-50 -translate-x-1/2 w-[90vw] max-w-md text-center no-print"></div>
+
+    <!-- CRISP WHITE EDITORIAL WORKSPACE -->
+    <main class="mx-auto max-w-6xl px-4 pt-9 pb-8">
+      <!-- Centered Editorial Heading -->
+      <div class="text-center no-print">
+        <h2 id="secHeading" class="font-display text-2xl sm:text-3xl font-semibold tracking-[0.14em] uppercase text-[#146b54]">
+          LIVE BIDDING FLOOR
+        </h2>
+        <div class="editorial-divider mt-2">
+          <span class="h-1.5 w-1.5 bg-[#146b54]"></span>
+          <span class="h-1.5 w-1.5 bg-[#146b54]"></span>
+          <span class="h-1.5 w-1.5 bg-[#146b54]"></span>
+        </div>
+      </div>
+
+      <!-- Role-Isolated Sub-Navigation Strip -->
+      <div class="mt-6 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2.5 text-xs no-print">
+        <div id="tabStrip" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="flex items-center gap-2 font-bold text-[#3b2109]">
+          <span class="h-2 w-2 rounded-full bg-[#146c2e]"></span>
+          <span id="roleStatusLabel">Connecting...</span>
+          <button onclick="openAuthModal()" class="underline text-[#146c2e]">Switch Role / Login</button>
+        </div>
+      </div>
+
+      <!-- ACTIVE TAB CONTENT CONTAINER -->
+      <div id="workspaceContent" class="min-h-[420px]"></div>
+    </main>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <nav id="mobileBottomNav" class="fixed bottom-0 inset-x-0 z-40 border-t border-[#e0a422]/40 bg-[#3b2109] text-white md:hidden no-print"></nav>
+
+    <!-- ALWAYS-VISIBLE FLOATING 22-LANGUAGE TOLL-FREE CALL BUTTON -->
+    <button onclick="openCallModal()"
+      class="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 flex items-center gap-2 rounded-full bg-[#146c2e] border-2 border-[#e0a422] px-4 py-3 text-xs font-extrabold text-white shadow-2xl hover:bg-[#198238] hover:scale-105 transition no-print">
+      <span class="text-base animate-pulse">📞</span>
+      <span class="text-left leading-tight">
+        <span class="block text-[10px] text-[#f4cf72] uppercase tracking-wider">Free 22-Lang Call</span>
+        <span class="block">1800-120-2474</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- ==================== AUTH / ROLE SWITCH MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden border border-amber-200">
+      <div class="bg-gradient-to-r from-[#3b2109] via-[#146c2e] to-[#19572a] p-5 text-white flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#f4cf72]">MandiDirect • Strict Privacy RBAC</div>
+          <h3 class="font-display text-lg font-bold mt-0.5">OTP Login &amp; Quick Role Switcher</h3>
+        </div>
+        <button onclick="closeAuthModal()" class="rounded bg-white/15 px-2.5 py-1 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <div class="text-xs font-extrabold uppercase text-slate-600 mb-2">1-Click Verified Accounts (Strict Role Isolation):</div>
+          <div class="grid gap-2 sm:grid-cols-3 text-xs">
+            <button onclick="quickLogin('9876543210')" class="rounded-xl border-2 border-emerald-300 bg-emerald-50 p-3 text-left hover:bg-emerald-100">
+              <div class="font-extrabold text-[#146c2e]">🌾 Farmer</div>
+              <div class="font-bold text-slate-900">Ramesh Gowda</div>
+              <div class="text-[10px] text-slate-500">9876543210 • ₹0 Free</div>
+            </button>
+            <button onclick="quickLogin('9988776655')" class="rounded-xl border-2 border-blue-300 bg-blue-50 p-3 text-left hover:bg-blue-100">
+              <div class="font-extrabold text-blue-800">🏢 Buyer</div>
+              <div class="font-bold text-slate-900">Vikram Rao</div>
+              <div class="text-[10px] text-slate-500">9988776655 • Assess &amp; Buy</div>
+            </button>
+            <button onclick="quickLogin('9000000000')" class="rounded-xl border-2 border-amber-400 bg-amber-50 p-3 text-left hover:bg-amber-100">
+              <div class="font-extrabold text-[#3b2109]">🛡️ Admin</div>
+              <div class="font-bold text-slate-900">MandiDirect Admin</div>
+              <div class="text-[10px] text-slate-500">9000000000 • Both Portals</div>
+            </button>
+          </div>
+        </div>
+        <div class="border-t border-slate-200 pt-3">
+          <div class="text-xs font-extrabold text-slate-700 mb-2">Or Login / Auto-Register Any New Farmer (₹0 Free):</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="authPhone" placeholder="10-digit Phone" value="9876543210" class="col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" />
+            <input id="authOtp" placeholder="OTP (123456)" value="123456" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" />
+          </div>
+          <button onclick="manualOtpLogin()" class="mt-2.5 w-full rounded-xl bg-[#146c2e] py-2.5 text-xs font-extrabold text-white hover:bg-[#198238]">
+            Verify OTP &amp; Sign In
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMPLETE 22-LANGUAGE KISAN CALLING SYSTEM MODAL ==================== -->
+  <div id="callModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm no-print">
+    <div class="w-full max-w-xl max-h-[94vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border-2 border-[#e0a422]/60">
+      <!-- Top Phone Header -->
+      <div class="bg-gradient-to-r from-[#3b2109] via-[#146c2e] to-[#1a592b] p-4 sm:p-5 text-white">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="inline-flex items-center gap-1.5 rounded-full bg-[#e0a422]/25 border border-[#e0a422]/70 px-2.5 py-0.5 text-[10px] font-extrabold text-[#f4cf72]">
+              📞 TOLL-FREE 1800-120-2474 &bull; 22 INDIAN LANGUAGES
+            </div>
+            <h3 class="font-display text-lg sm:text-xl font-bold mt-1">MandiDirect Kisan Calling Center</h3>
+            <div class="mt-0.5 flex items-center gap-2 text-xs text-emerald-100">
+              <span id="callStatusPill" class="rounded-full bg-white/15 px-2.5 py-0.5 font-bold">Ready to Connect</span>
+              <span id="callTimer" class="font-mono font-extrabold text-[#f4cf72]">00:00</span>
+            </div>
+          </div>
+          <button onclick="closeCallModal()" class="rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-bold hover:bg-white/25">✕</button>
+        </div>
+
+        <!-- 3-Mode Call Tabs -->
+        <div class="mt-3 grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
+          <button id="callTabLive" onclick="switchCallTab('live')" class="rounded-lg bg-[#e0a422] text-slate-950 py-2">🎙️ Live AI Call</button>
+          <button id="callTabCallback" onclick="switchCallTab('callback')" class="rounded-lg bg-white/15 text-white py-2 hover:bg-white/25">📲 Missed Call</button>
+          <button id="callTabDirect" onclick="switchCallTab('direct')" class="rounded-lg bg-white/15 text-white py-2 hover:bg-white/25">☎️ Direct Dial</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: LIVE 22-LANGUAGE AI VOICE CALL + MIC + 1-6 IVR DIALPAD -->
+      <div id="callPaneLive" class="p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs">
+          <span class="font-extrabold text-[#3b2109]">🗣️ Speak &amp; Hear Language:</span>
+          <select id="callLangSelect" onchange="onLanguageChange(this.value)"
+            class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900"></select>
+        </div>
+
+        <!-- Live Call Transcript -->
+        <div id="callTranscript" class="max-h-44 overflow-y-auto space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+          <div class="text-slate-600">
+            Tap <strong>📞 Start Free Voice Call</strong> or press any <strong>IVR button (1–6)</strong> below. The AI will listen and speak back in your chosen language!
+          </div>
+        </div>
+
+        <!-- Live Mic + Start/End Call Controls -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnStartCall" onclick="startVoiceCall()"
+            class="rounded-xl bg-[#146c2e] py-3 text-xs font-extrabold text-white shadow hover:bg-[#198238]">
+            📞 Start Call
+          </button>
+          <button id="btnMicSpeak" onclick="toggleVoiceMic()"
+            class="rounded-xl bg-[#d48f08] py-3 text-xs font-extrabold text-white shadow hover:bg-[#b57906]">
+            🎤 Tap to Speak
+          </button>
+          <button onclick="endVoiceCall()"
+            class="rounded-xl bg-rose-700 py-3 text-xs font-extrabold text-white shadow hover:bg-rose-800">
+            📵 End / Mute
+          </button>
+        </div>
+
+        <!-- Full 1-6 IVR Keypad -->
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#146c2e] mb-2">
+            IVR Keypad (Tap Any Number for Instant Action in Selected Language):
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-bold">
+            <button onclick="pressIvrDigit('1', '1: Sell Now or Wait?')" class="rounded-lg bg-white border border-emerald-200 p-2 text-left hover:bg-emerald-100">
+              <span class="font-extrabold text-[#146c2e]">1</span> Sell or Wait?
+            </button>
+            <button onclick="pressIvrDigit('2', '2: List Crop by Voice')" class="rounded-lg bg-white border border-emerald-200 p-2 text-left hover:bg-emerald-100">
+              <span class="font-extrabold text-[#146c2e]">2</span> List Crop Free
+            </button>
+            <button onclick="pressIvrDigit('3', '3: Check Best Bids')" class="rounded-lg bg-white border border-emerald-200 p-2 text-left hover:bg-emerald-100">
+              <span class="font-extrabold text-[#146c2e]">3</span> Check My Bids
+            </button>
+            <button onclick="pressIvrDigit('4', '4: Accept Best Offer')" class="rounded-lg bg-white border border-emerald-200 p-2 text-left hover:bg-emerald-100">
+              <span class="font-extrabold text-[#146c2e]">4</span> Accept Top Bid
+            </button>
+            <button onclick="pressIvrDigit('5', '5: Scam Check')" class="rounded-lg bg-white border border-rose-200 p-2 text-left hover:bg-rose-50">
+              <span class="font-extrabold text-rose-700">5</span> Scam Check
+            </button>
+            <button onclick="pressIvrDigit('6', '6: Free Reward Points')" class="rounded-lg bg-white border border-amber-200 p-2 text-left hover:bg-amber-50">
+              <span class="font-extrabold text-[#b57906]">6</span> Free Points
+            </button>
+          </div>
+        </div>
+
+        <!-- Type Fallback Input -->
+        <div class="flex gap-2">
+          <input id="callInput" onkeydown="if(event.key==='Enter') sendCallTurn()"
+            placeholder="Or type your question in Kannada, Hindi, Tamil, English..."
+            class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" />
+          <button onclick="sendCallTurn()" class="rounded-xl bg-[#3b2109] px-4 py-2 text-xs font-extrabold text-[#f4cf72]">Send</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: FREE MISSED-CALL / INSTANT CALLBACK FROM 1800-120-2474 -->
+      <div id="callPaneCallback" class="hidden p-5 space-y-4 text-xs">
+        <div id="callbackRequestBox" class="space-y-3">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div class="font-extrabold text-sm text-[#146c2e]">📲 Request Free Missed-Call Callback</div>
+            <p class="mt-1 text-slate-700">
+              Enter your 10-digit mobile number. MandiDirect Toll-Free <strong>1800-120-2474</strong> will immediately ring your phone in your chosen language at <strong>₹0 call charge</strong>!
+            </p>
+          </div>
+          <div>
+            <label class="mb-1 block font-bold text-slate-700">Your Mobile Number (+91)</label>
+            <input id="callbackPhone" type="tel" value="9876543210" placeholder="10-digit mobile number"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-extrabold" />
+          </div>
+          <button onclick="triggerMissedCallCallback()"
+            class="w-full rounded-xl bg-[#146c2e] py-3 text-sm font-extrabold text-white shadow hover:bg-[#198238]">
+            📞 Give Free Missed Call → Ring Me Now!
+          </button>
+        </div>
+
+        <!-- Incoming Ringing Screen -->
+        <div id="callbackRingingBox" class="hidden rounded-2xl bg-gradient-to-b from-[#146c2e] to-[#0b3d1a] p-6 text-center text-white space-y-4 shadow-xl">
+          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e0a422] text-3xl animate-bounce shadow-lg">📞</div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-[#f4cf72]">INCOMING FREE CALLBACK...</div>
+            <div class="mt-1 font-display text-2xl font-extrabold">1800-120-2474</div>
+            <div id="ringingTargetLabel" class="mt-1 text-xs text-emerald-100">MandiDirect Kisan AI calling +91 9876543210</div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button onclick="declineIncomingCallback()" class="rounded-xl bg-rose-600 py-3 text-xs font-extrabold text-white hover:bg-rose-700">
+              ✕ Decline
+            </button>
+            <button onclick="answerIncomingCallback()" class="rounded-xl bg-[#e0a422] py-3 text-xs font-extrabold text-slate-950 hover:bg-[#f4cf72] animate-pulse">
+              📞 Answer Call
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DIRECT CARRIER HELPLINES -->
+      <div id="callPaneDirect" class="hidden p-5 space-y-3 text-xs">
+        <a href="tel:18001801551" class="flex items-center justify-between rounded-xl border-2 border-emerald-300 bg-emerald-50 p-4 hover:bg-emerald-100">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-[#146c2e]">Govt of India Official Kisan Call Centre</div>
+            <div class="text-base font-extrabold text-slate-900">1800-180-1551 (Toll-Free)</div>
+            <div class="text-slate-600">24x7 National Agriculture Helpline in all 22 Indian languages</div>
+          </div>
+          <span class="rounded-xl bg-[#146c2e] px-3.5 py-2 font-extrabold text-white">Dial Now</span>
+        </a>
+        <a href="tel:18004253553" class="flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 p-4 hover:bg-amber-100">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-[#b57906]">Karnataka Raitha / APMC Helpline</div>
+            <div class="text-base font-extrabold text-slate-900">1800-425-3553</div>
+            <div class="text-slate-600">Karnataka Agriculture Dept, FRUITS ID &amp; KSWC Cold Storage</div>
+          </div>
+          <span class="rounded-xl bg-[#d48f08] px-3.5 py-2 font-extrabold text-white">Dial Now</span>
+        </a>
+        <button onclick="switchCallTab('live'); startVoiceCall();" class="w-full flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:bg-slate-50 text-left">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-[#3b2109]">MandiDirect Autonomous AI Helpline</div>
+            <div class="text-base font-extrabold text-slate-900">1800-120-2474 (Free Browser Voice)</div>
+            <div class="text-slate-600">Works on every smartphone over Wi-Fi / 4G with zero telecom charges</div>
+          </div>
+          <span class="rounded-xl bg-[#3b2109] px-3.5 py-2 font-extrabold text-[#f4cf72]">Call AI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== QR TRACEABILITY PASSPORT MODAL ==================== -->
+  <div id="traceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
+    <div id="traceModalBody" class="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-amber-200"></div>
+  </div>
+
+  <!-- ==================== COMPLETE VANILLA JS APPLICATION ==================== -->
+  <script>
+    // Hybrid Backend URL: uses live FastAPI if running locally or ?api=https://... is passed,
+    // and automatically runs the 24/7 Netlify Serverless Engine when opened on *.netlify.app!
+    const _apiOverride = new URLSearchParams(window.location.search).get('api') || localStorage.getItem('mandidirect_api_url') || '';
+    const _isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    const API_BASE = _apiOverride || (_isLocalHost ? 'http://127.0.0.1:8000' : '');
+    let USE_CLOUD_ENGINE = !API_BASE;
+
+    const state = {
+      token: localStorage.getItem('mandidirect_token') || '',
+      user: null,
+      lang: localStorage.getItem('mandidirect_lang') || 'en',
+      languages: [
+        { code: 'en', name: 'English', native: 'English' },
+        { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ' },
+        { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
+        { code: 'ta', name: 'Tamil', native: 'தமிழ்' },
+        { code: 'te', name: 'Telugu', native: 'తెలుగు' },
+        { code: 'mr', name: 'Marathi', native: 'मराठी' },
+      ],
+      activeTab: 'bidding',
+      listings: [],
+      callId: null,
+      intelCrop: 'Tomato',
+      intelDistrict: 'Shivamogga',
+      chartInstance: null,
+      audioPlayer: null,
+    };
+
+    const INR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const bg = type === 'error' ? 'bg-rose-700' : type === 'warning' ? 'bg-[#d48f08]' : 'bg-[#146c2e]';
+      box.innerHTML = `<div class="rounded-lg ${bg} px-5 py-3 text-xs font-bold text-white shadow-2xl">${esc(msg)}</div>`;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 4000);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      if (USE_CLOUD_ENGINE && window.MandiDirectCloudEngine) {
+        return await window.MandiDirectCloudEngine.runLocalApi(path, opts, state.token);
+      }
+      try {
+        const headers = opts.body instanceof FormData ? {} : { 'Content-Type': 'application/json' };
+        if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+        const res = await fetch(`${API_BASE}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail) ? data.detail.map((e) => e.msg).join(', ') : (data.detail || `Error ${res.status}`);
+          throw new Error(msg);
+        }
+        return data;
+      } catch (err) {
+        // Automatic 24/7 fallback if remote/local backend is unreachable
+        if (window.MandiDirectCloudEngine && (err instanceof TypeError || /Failed to fetch|NetworkError/i.test(err.message))) {
+          USE_CLOUD_ENGINE = true;
+          return await window.MandiDirectCloudEngine.runLocalApi(path, opts, state.token);
+        }
+        throw err;
+      }
+    }
+
+    // Neural Edge-TTS playback in all 22 Indian languages
+    function stopAudio() {
+      if (state.audioPlayer) {
+        state.audioPlayer.pause();
+        state.audioPlayer = null;
+      }
+      window.speechSynthesis?.cancel();
+    }
+
+    function speakText(text, langCode = state.lang) {
+      stopAudio();
+      if (!text) return;
+      const fallbackSpeak = () => {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = langCode === 'en' ? 'en-IN' : `${langCode}-IN`;
+          window.speechSynthesis.speak(u);
+        }
+      };
+      if (USE_CLOUD_ENGINE || !API_BASE) {
+        fallbackSpeak();
+        return;
+      }
+      const url = `${API_BASE}/api/voice-call/tts?text=${encodeURIComponent(text.slice(0, 500))}&lang=${encodeURIComponent(langCode)}`;
+      const audio = new Audio(url);
+      state.audioPlayer = audio;
+      audio.play().catch(fallbackSpeak);
+    }
+
+    // ==================== BOOTSTRAP & AUTH ====================
+    async function initApp() {
+      // Check standalone public QR Traceability link: ?trace=RECEIPT
+      const traceParam = new URLSearchParams(window.location.search).get('trace');
+      if (traceParam) {
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('standaloneTraceView').classList.remove('hidden');
+        await renderTraceability(traceParam, 'standaloneTraceContent', true);
+        return;
+      }
+
+      // Load 22 languages from backend
+      try {
+        const lres = await apiFetch('/api/languages');
+        if (lres.languages?.length) state.languages = lres.languages;
+      } catch {}
+      populateLanguageSelects();
+
+      // Auto-restore session OR auto-login demo Farmer Ramesh Gowda
+      if (state.token) {
+        try {
+          const me = await apiFetch('/api/auth/me');
+          state.user = me.user;
+        } catch {
+          state.token = '';
+          localStorage.removeItem('mandidirect_token');
+        }
+      }
+      if (!state.user) {
+        try {
+          await quickLogin('9876543210', true);
+        } catch (err) {
+          document.getElementById('roleStatusLabel').textContent = 'Backend offline (start port 8000)';
+          document.getElementById('workspaceContent').innerHTML = `
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
+              <h3 class="text-lg font-extrabold text-rose-900">Backend Server Not Running Yet</h3>
+              <p class="mt-2 text-xs text-rose-800">Start <code>mandidirect_backend.py</code> on <code>${API_BASE}</code> and refresh this page.</p>
+            </div>`;
+        }
+      } else {
+        setDefaultTabForRole();
+        renderChrome();
+        await switchTab(state.activeTab);
+      }
+    }
+
+    function populateLanguageSelects() {
+      const opts = state.languages.map((l) => `<option value="${l.code}" ${l.code === state.lang ? 'selected' : ''}>${esc(l.native)} (${esc(l.name)})</option>`).join('');
+      document.getElementById('langSelect').innerHTML = opts;
+      document.getElementById('mobileLangSelect').innerHTML = state.languages.map((l) => `<option value="${l.code}" ${l.code === state.lang ? 'selected' : ''}>${esc(l.native)}</option>`).join('');
+      const callSel = document.getElementById('callLangSelect');
+      if (callSel) callSel.innerHTML = opts;
+    }
+
+    function onLanguageChange(code) {
+      state.lang = code;
+      localStorage.setItem('mandidirect_lang', code);
+      document.getElementById('langSelect').value = code;
+      document.getElementById('mobileLangSelect').value = code;
+      const callSel = document.getElementById('callLangSelect');
+      if (callSel) callSel.value = code;
+      const meta = state.languages.find((l) => l.code === code);
+      showToast(`Language switched to ${meta ? meta.native + ' (' + meta.name + ')' : code}`, 'success');
+    }
+
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+    async function quickLogin(phone, silent = false) {
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ phone, otp: '123456' }),
+        });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('mandidirect_token', res.token);
+        closeAuthModal();
+        setDefaultTabForRole();
+        renderChrome();
+        if (!silent) showToast(`Logged in as ${res.user.name} (${res.user.role.toUpperCase()})`, 'success');
+        await switchTab(state.activeTab);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function manualOtpLogin() {
+      const phone = document.getElementById('authPhone').value.trim();
+      const otp = document.getElementById('authOtp').value.trim() || '123456';
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ phone, otp }),
+        });
+        state.token = res.token;
+        state.user = res.user;
+        localStorage.setItem('mandidirect_token', res.token);
+        closeAuthModal();
+        setDefaultTabForRole();
+        renderChrome();
+        showToast(`Welcome ${res.user.name} (${res.user.role.toUpperCase()})!`, 'success');
+        await switchTab(state.activeTab);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function setDefaultTabForRole() {
+      const r = state.user?.role;
+      if (r === 'buyer') state.activeTab = 'buyer_space';
+      else if (r === 'admin') state.activeTab = 'admin';
+      else state.activeTab = 'bidding';
+    }
+
+    function goHome() {
+      setDefaultTabForRole();
+      switchTab(state.activeTab);
+    }
+
+    function heroCard1Click() {
+      switchTab(state.user?.role === 'buyer' ? 'buyer_space' : 'bidding');
+    }
+
+    // ==================== ROLE-ISOLATED NAVIGATION CHROME ====================
+    function getTabsForRole() {
+      const role = state.user?.role;
+      if (role === 'buyer') {
+        return [
+          { id: 'buyer_space', label: '🏢 Buyer Assess & Buy', nav: 'ASSESS & BUY' },
+          { id: 'bidding', label: '📈 Live Bidding', nav: 'LIVE BIDS' },
+          { id: 'intel', label: '📊 AI Rates & Weather', nav: 'AI RATES' },
+          { id: 'wallet', label: '💳 Prepaid Wallet', nav: 'WALLET' },
+        ];
+      }
+      if (role === 'admin') {
+        return [
+          { id: 'admin', label: '🛡️ Admin Center', nav: 'ADMIN CENTER' },
+          { id: 'bidding', label: '🌾 Farmer Crops & Bids', nav: 'FARMER SECTION' },
+          { id: 'buyer_space', label: '🏢 Buyer Assess & Buy', nav: 'BUYER SECTION' },
+          { id: 'intel', label: '📊 AI Rates & Weather', nav: 'AI RATES' },
+          { id: 'doctor', label: '🩺 Crop Doctor & MSP', nav: 'CROP DOCTOR' },
+          { id: 'scams', label: '🛡️ Scam Shield', nav: 'SCAM RADAR' },
+          { id: 'store', label: '🚜 Tools & Rewards', nav: 'FARMER TOOLS' },
+          { id: 'wallet', label: '💳 Buyer Wallets Audit', nav: 'BUYER WALLETS' },
+        ];
+      }
+      // Farmer (strictly cannot see Buyer Assess & Buy or Buyer Wallet!)
+      return [
+        { id: 'bidding', label: '🌾 My Private Crops & Bids', nav: 'MY CROPS' },
+        { id: 'intel', label: '📊 AI Rates & Weather', nav: 'AI RATES' },
+        { id: 'doctor', label: '🩺 Crop Doctor & Govt MSP', nav: 'CROP DOCTOR' },
+        { id: 'scams', label: '🛡️ Scam Shield', nav: 'SCAM SHIELD' },
+        { id: 'store', label: '🚜 Tools & Rewards', nav: 'TOOLS' },
+      ];
+    }
+
+    function renderChrome() {
+      const u = state.user;
+      const role = u?.role || 'guest';
+      document.getElementById('navUserBadge').textContent = u ? `${u.name.split(' ')[0]} (${role.toUpperCase()})` : 'Login';
+      document.getElementById('mobileUserSub').textContent = u ? `${u.name} • ${role.toUpperCase()}` : 'Direct Farmer Exchange';
+      document.getElementById('roleStatusLabel').textContent = u ? `${u.name} (${role.toUpperCase()})` : 'Guest';
+
+      document.getElementById('heroCard1Title').textContent = role === 'buyer' ? 'BUYER ASSESS & BUY' : 'SELL CROP FREE (₹0)';
+      document.getElementById('heroCard1Desc').textContent = role === 'buyer'
+        ? 'Inspect AI quality scores, approve farmer lots & buy directly via verified Prepaid Wallet.'
+        : 'List your harvest in 10 seconds with zero fees & receive competing bids from verified buyers.';
+
+      const tabs = getTabsForRole();
+      const mid = Math.ceil(tabs.length / 2);
+      document.getElementById('leftNav').innerHTML = tabs.slice(0, Math.min(3, mid)).map((tb) =>
+        `<button onclick="switchTab('${tb.id}')" class="${state.activeTab === tb.id ? 'text-[#e0a422]' : 'text-white/90 hover:text-[#e0a422]'} transition">${tb.nav}</button>`
+      ).join('');
+      document.getElementById('rightNav').innerHTML = tabs.slice(Math.min(3, mid), 6).map((tb) =>
+        `<button onclick="switchTab('${tb.id}')" class="${state.activeTab === tb.id ? 'text-[#e0a422]' : 'text-white/90 hover:text-[#e0a422]'} transition">${tb.nav}</button>`
+      ).join('');
+
+      document.getElementById('tabStrip').innerHTML = tabs.map((tb) =>
+        `<button onclick="switchTab('${tb.id}')" class="rounded-lg px-3 py-1.5 font-bold transition ${
+          state.activeTab === tb.id ? 'bg-[#146c2e] text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-700 hover:bg-amber-100/50'
+        }">${tb.label}</button>`
+      ).join('') + `<button onclick="openCallModal()" class="rounded-lg bg-[#d48f08] px-3 py-1.5 font-extrabold text-white hover:bg-[#b57906] shadow-sm">📞 Free Call 1800</button>`;
+
+      // Mobile Bottom Nav
+      const mobTabs = tabs.slice(0, 4);
+      document.getElementById('mobileBottomNav').innerHTML = `
+        <div class="grid grid-cols-5 items-center px-1 py-2 text-[10px] font-bold">
+          ${mobTabs.slice(0, 2).map((tb) => `<button onclick="switchTab('${tb.id}')" class="py-1 ${state.activeTab === tb.id ? 'text-[#e0a422]' : 'text-white/80'}">${tb.nav.split(' ')[0]}</button>`).join('')}
+          <button onclick="openCallModal()" class="-mt-4 rounded-xl bg-[#146c2e] border-2 border-[#e0a422] py-2 font-extrabold text-white shadow-lg">📞 AI</button>
+          ${mobTabs.slice(2, 4).map((tb) => `<button onclick="switchTab('${tb.id}')" class="py-1 ${state.activeTab === tb.id ? 'text-[#e0a422]' : 'text-white/80'}">${tb.nav.split(' ')[0]}</button>`).join('')}
+        </div>`;
+    }
+
+    const HEADINGS = {
+      bidding: 'LIVE BIDDING & MY CROPS',
+      intel: 'PAST, PRESENT, FUTURE & WEATHER SPOILAGE',
+      doctor: 'AI CROP DOCTOR & GOVT MSP SCHEMES',
+      scams: 'FARMER SCAM SHIELD & FRAUD RADAR',
+      store: 'FARMER TOOLS & LOYALTY REWARDS',
+      buyer_space: 'BUYER EXCLUSIVE ASSESS & BUY DESK',
+      wallet: 'BUYER PREPAID WALLET (HMAC-SHA256)',
+      admin: 'ADMIN GOVERNANCE CONTROL CENTER',
+    };
+
+    async function switchTab(tabId) {
+      // Frontend RBAC safety check (backend also strictly enforces 403!)
+      const role = state.user?.role;
+      if (role === 'farmer' && (tabId === 'buyer_space' || tabId === 'wallet' || tabId === 'admin')) {
+        showToast('Access Denied: Farmers cannot enter Buyer or Admin sections.', 'error');
+        return;
+      }
+      if (role === 'buyer' && (tabId === 'doctor' || tabId === 'scams' || tabId === 'store' || tabId === 'admin')) {
+        showToast('Access Denied: Buyers cannot enter private Farmer or Admin sections.', 'error');
+        return;
+      }
+      state.activeTab = tabId;
+      document.getElementById('secHeading').textContent = HEADINGS[tabId] || 'MANDIDIRECT';
+      renderChrome();
+
+      const el = document.getElementById('workspaceContent');
+      el.innerHTML = `<div class="py-12 text-center text-sm font-semibold text-slate-500">Loading ${esc(HEADINGS[tabId])}...</div>`;
+
+      try {
+        if (tabId === 'bidding') await renderBiddingTab(el);
+        else if (tabId === 'intel') await renderIntelTab(el);
+        else if (tabId === 'doctor') await renderDoctorMspTab(el);
+        else if (tabId === 'scams') await renderScamsTab(el);
+        else if (tabId === 'store') await renderStoreTab(el);
+        else if (tabId === 'buyer_space') await renderBuyerSpaceTab(el);
+        else if (tabId === 'wallet') await renderWalletTab(el);
+        else if (tabId === 'admin') await renderAdminTab(el);
+      } catch (err) {
+        el.innerHTML = `<div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-bold text-rose-800">${esc(err.message)}</div>`;
+      }
+    }
+
+    // ==================== TAB 1: LIVE BIDDING & FARMER LISTING ====================
+    async function renderBiddingTab(el) {
+      const res = await apiFetch('/api/listings');
+      state.listings = res.listings || [];
+      const role = state.user?.role;
+
+      const createFormHtml = (role === 'farmer' || role === 'admin') ? `
+        <form onsubmit="submitNewListing(event)" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="rounded-full bg-[#146c2e] px-2.5 py-0.5 text-[10px] font-extrabold text-white">₹0 FREE LISTING • +30 REWARD PTS</span>
+              <h3 class="mt-1 text-base font-extrabold text-slate-900">List Fresh Harvest for Direct Buyer Bidding</h3>
+            </div>
+            <label class="cursor-pointer rounded-xl bg-[#d48f08] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#b57906]">
+              📸 AI Grade Photo
+              <input type="file" accept="image/*" class="hidden" onchange="gradeListingPhoto(event)" />
+            </label>
+          </div>
+          <div id="aiGradeNotice" class="hidden rounded-lg bg-white border border-emerald-300 px-3 py-2 text-xs font-bold text-[#146c2e]"></div>
+          <div class="grid gap-3 sm:grid-cols-3 md:grid-cols-6 text-xs">
+            <select id="lstCrop" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold">
+              ${['Tomato','Arecanut','Onion','Paddy','Green Chilli','Potato','Maize','Cotton'].map(c => `<option>${c}</option>`).join('')}
+            </select>
+            <input id="lstQty" type="number" required value="500" placeholder="Qty (kg)" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold" />
+            <input id="lstMin" type="number" step="0.5" required value="26" placeholder="Min ₹/kg" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold" />
+            <input id="lstExp" type="number" step="0.5" required value="30" placeholder="Expected ₹/kg" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold" />
+            <input id="lstDist" required value="Shivamogga" placeholder="District" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-bold" />
+            <button type="submit" class="rounded-xl bg-[#146c2e] py-2 font-extrabold text-white hover:bg-[#198238]">+ Publish Free</button>
+          </div>
+          <input type="hidden" id="lstGrade" value="Grade A" />
+          <input type="hidden" id="lstScore" value="93" />
+        </form>` : '';
+
+      const cardsHtml = state.listings.map((l) => {
+        const msp = l.msp_benchmark;
+        const mspBg = msp?.status === 'below_msp' ? 'bg-rose-50 text-rose-900 border-rose-200' : 'bg-emerald-50 text-emerald-900 border-emerald-200';
+        const bidsHtml = (l.bids || []).map((b) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <div>
+              <span class="font-extrabold text-slate-900">${esc(b.buyer_name)}</span>
+              <span class="ml-1.5 font-extrabold text-[#146c2e]">${INR(b.price_per_kg)}/kg</span>
+              <span class="text-slate-500">(${INR(b.total_amount)}) • ${esc(b.status).toUpperCase()}</span>
+            </div>
+            ${(role === 'farmer' && l.status === 'open' && b.status === 'active') ? `
+              <div class="flex gap-1.5">
+                <button onclick="acceptBid(${b.id})" class="rounded-lg bg-[#146c2e] px-2.5 py-1 text-[11px] font-extrabold text-white">Accept &amp; Settle</button>
+                <button onclick="rejectBid(${b.id})" class="rounded-lg bg-rose-100 px-2 py-1 text-[11px] font-bold text-rose-800">Reject</button>
+              </div>` : ''}
+          </div>`).join('') || '<div class="text-xs text-slate-400">No bids yet — awaiting competing buyers.</div>';
+
+        const buyerBidBox = (role === 'buyer' && l.status === 'open') ? `
+          <div class="mt-3 flex gap-2">
+            <input id="bidPrice_${l.id}" type="number" step="0.5" value="${Math.max(l.min_price_per_kg, (l.current_highest_bid || l.min_price_per_kg) + 1)}"
+              class="w-32 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold" />
+            <button onclick="placeBid(${l.id})" class="flex-1 rounded-lg bg-blue-700 py-1.5 text-xs font-extrabold text-white hover:bg-blue-800">
+              Place Live Competitive Bid
+            </button>
+          </div>` : '';
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r from-[#3b2109] to-[#146c2e] p-4 text-white flex items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                  <span class="rounded-full bg-white/20 px-2 py-0.5">LOT #${l.id}</span>
+                  <span class="rounded-full ${l.status === 'open' ? 'bg-lime-400 text-slate-900' : 'bg-slate-900 text-white'} px-2 py-0.5 uppercase">${l.status}</span>
+                  <span class="rounded-full bg-[#e0a422] text-slate-950 px-2 py-0.5">AI ${esc(l.quality_grade)} (${l.ai_quality_score}%)</span>
+                </div>
+                <h4 class="mt-1.5 text-lg font-extrabold">${esc(l.crop_name)} <span class="text-xs font-normal text-amber-100">• ${l.quantity_kg} kg • ${esc(l.district)}</span></h4>
+                <div class="text-[11px] text-emerald-100">Farmer: ${esc(l.farmer_name)} • Phone: ${esc(l.farmer_phone)}</div>
+              </div>
+              ${l.receipt_number ? `<button onclick="openTraceModal('${esc(l.receipt_number)}')" class="rounded-lg bg-[#e0a422] px-2.5 py-1.5 text-[11px] font-extrabold text-slate-950">QR Passport</button>` : ''}
+            </div>
+            ${msp ? `<div class="border-b px-4 py-2 text-[11px] font-bold ${mspBg}">🏛️ ${esc(msp.guardrail_message)}</div>` : ''}
+            <div class="grid grid-cols-3 divide-x divide-slate-200 border-b bg-slate-50 text-center text-xs">
+              <div class="p-2.5"><div class="text-[10px] text-slate-500">Min Reserve</div><div class="font-extrabold">${INR(l.min_price_per_kg)}/kg</div></div>
+              <div class="p-2.5"><div class="text-[10px] text-slate-500">APMC Bench</div><div class="font-extrabold">${INR(l.mandi_benchmark_price)}/kg</div></div>
+              <div class="p-2.5 bg-emerald-50"><div class="text-[10px] text-[#146c2e]">Top Live Bid</div><div class="font-extrabold text-[#146c2e]">${l.current_highest_bid > 0 ? INR(l.current_highest_bid) + '/kg' : 'Open'}</div></div>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="text-[11px] font-extrabold uppercase text-slate-500">Live Order Book (${l.bids_count} bids)</div>
+              ${bidsHtml}
+              ${buyerBidBox}
+            </div>
+          </div>`;
+      }).join('');
+
+      el.innerHTML = createFormHtml + `<div class="grid gap-5 lg:grid-cols-2">${cardsHtml || '<p class="text-sm text-slate-500">No crop listings found.</p>'}</div>`;
+    }
+
+    async function gradeListingPhoto(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const crop = document.getElementById('lstCrop').value;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await apiFetch(`/api/listings/grade-image?crop_name=${encodeURIComponent(crop)}`, { method: 'POST', body: fd });
+        document.getElementById('lstGrade').value = res.quality_grade;
+        document.getElementById('lstScore').value = res.ai_quality_score;
+        const n = document.getElementById('aiGradeNotice');
+        n.textContent = `✅ AI Vision Graded: ${res.quality_grade} (${res.ai_quality_score}/100) — ${res.ai_quality_notes}`;
+        n.classList.remove('hidden');
+        showToast('AI Vision Quality Grading complete!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function submitNewListing(e) {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/api/listings', {
+          method: 'POST',
+          body: JSON.stringify({
+            crop_name: document.getElementById('lstCrop').value,
+            quantity_kg: parseFloat(document.getElementById('lstQty').value),
+            min_price_per_kg: parseFloat(document.getElementById('lstMin').value),
+            expected_price_per_kg: parseFloat(document.getElementById('lstExp').value),
+            district: document.getElementById('lstDist').value,
+            location: document.getElementById('lstDist').value,
+            quality_grade: document.getElementById('lstGrade').value,
+            ai_quality_score: parseFloat(document.getElementById('lstScore').value),
+            harvest_date: new Date().toISOString().slice(0, 10),
+          }),
+        });
+        showToast(`Listed FREE! Earned +${res.points_awarded} Reward Points!`, 'success');
+        await switchTab('bidding');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function placeBid(listingId) {
+      const price = parseFloat(document.getElementById(`bidPrice_${listingId}`).value);
+      try {
+        const res = await apiFetch(`/api/listings/${listingId}/bids`, {
+          method: 'POST',
+          body: JSON.stringify({ price_per_kg: price }),
+        });
+        showToast(res.wallet_warning || `Live bid of ${INR(price)}/kg placed!`, 'success');
+        await switchTab('bidding');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function acceptBid(bidId) {
+      try {
+        const res = await apiFetch(`/api/bids/${bidId}/accept`, { method: 'POST' });
+        showToast(res.message, 'success');
+        await switchTab('bidding');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function rejectBid(bidId) {
+      try {
+        await apiFetch(`/api/bids/${bidId}/reject`, { method: 'POST' });
+        showToast('Bid rejected.', 'warning');
+        await switchTab('bidding');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // ==================== TAB 2: PAST/PRESENT/FUTURE + WEATHER SPOILAGE ====================
+    async function renderIntelTab(el) {
+      const [intel, weather] = await Promise.all([
+        apiFetch(`/api/market-intelligence?crop=${encodeURIComponent(state.intelCrop)}&district=${encodeURIComponent(state.intelDistrict)}&days=14`),
+        apiFetch(`/api/smart/weather-spoilage?crop=${encodeURIComponent(state.intelCrop)}&district=${encodeURIComponent(state.intelDistrict)}&quantity_kg=500`),
+      ]);
+      const ts = intel.timeline_summary;
+
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-white p-4 shadow-sm text-xs">
+            <span class="font-extrabold text-[#3b2109]">Select Crop &amp; District:</span>
+            <select onchange="state.intelCrop=this.value; switchTab('intel')" class="rounded-lg border border-slate-300 px-3 py-1.5 font-bold">
+              ${['Tomato','Arecanut','Onion','Byadgi Chilli','Rice (Paddy)','Wheat','Cotton'].map(c => `<option ${c===state.intelCrop?'selected':''}>${c}</option>`).join('')}
+            </select>
+            <select onchange="state.intelDistrict=this.value; switchTab('intel')" class="rounded-lg border border-slate-300 px-3 py-1.5 font-bold">
+              ${['Shivamogga','Bengaluru','Mandya','Davangere','Mysuru','Belagavi'].map(d => `<option ${d===state.intelDistrict?'selected':''}>${d}</option>`).join('')}
+            </select>
+            <span class="ml-auto rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-extrabold text-[#146c2e]">
+              XGBoost MAE: ₹${intel.model_metrics?.mae_inr_per_kg || 0.866}/kg
+            </span>
+          </div>
+
+          <!-- Past / Present / Future 3 Cards -->
+          <div class="grid gap-4 md:grid-cols-3 text-xs">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="font-extrabold text-slate-500 uppercase">PAST (30-Day Avg)</div>
+              <div class="mt-1 text-2xl font-extrabold text-slate-900">${INR(ts.past.avg_30d)}/kg</div>
+              <div class="mt-1 text-slate-600">Range: ${INR(ts.past.min_30d)} – ${INR(ts.past.max_30d)}/kg</div>
+            </div>
+            <div class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-4 shadow-sm">
+              <div class="font-extrabold text-[#146c2e] uppercase">PRESENT (APMC vs Direct)</div>
+              <div class="mt-1 text-2xl font-extrabold text-[#146c2e]">${INR(ts.present.live_agriconnect_bid)}/kg</div>
+              <div class="mt-1 text-emerald-900">APMC Today: ${INR(ts.present.apmc_modal_price)}/kg (+${ts.present.direct_advantage_pct}% Direct)</div>
+            </div>
+            <div class="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm">
+              <div class="font-extrabold text-[#b57906] uppercase">FUTURE (+14d XGBoost Peak)</div>
+              <div class="mt-1 text-2xl font-extrabold text-[#3b2109]">${INR(ts.future.peak_price_per_kg)}/kg</div>
+              <div class="mt-1 text-amber-950">Peak Date: <strong>${esc(ts.future.peak_date)}</strong></div>
+            </div>
+          </div>
+
+          <!-- FEATURE #2: LIVE WEATHER + SPOILAGE RISK & COLD STORAGE -->
+          <div class="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50/70 via-white to-sky-50/60 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-extrabold uppercase text-[#b57906]">☁️ LIVE WEATHER • SPOILAGE RISK • COLD-STORAGE PROFIT ENGINE</div>
+                <h3 class="text-base font-extrabold text-slate-900">${esc(weather.crop)} in ${esc(weather.district)} — Sell Now vs. Cold Storage</h3>
+              </div>
+              <span class="rounded-full px-3.5 py-1 text-xs font-extrabold text-white ${weather.economics.decision_color==='rose'?'bg-rose-700':weather.economics.decision_color==='emerald'?'bg-[#146c2e]':'bg-[#d48f08]'}">
+                ${esc(weather.economics.decision)}
+              </span>
+            </div>
+            <div class="grid gap-3 md:grid-cols-4 text-xs">
+              <div class="rounded-xl border border-sky-200 bg-white p-3">
+                <div class="font-bold text-sky-800">🌡️ Live Weather</div>
+                <div class="mt-1 text-lg font-extrabold">${weather.weather.temperature_c}°C • ${weather.weather.humidity_pct}% RH</div>
+                <div class="text-[11px] text-slate-600">${esc(weather.weather.condition)} (${weather.weather.rain_48h_prob_pct}% rain)</div>
+              </div>
+              <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3">
+                <div class="font-bold text-rose-900">⚠️ Spoilage Gauge</div>
+                <div class="mt-1 text-lg font-extrabold">${weather.spoilage.risk_level} (${weather.spoilage.score}/100)</div>
+                <div class="text-[11px] text-slate-700">Ambient safe: ~${weather.spoilage.safe_ambient_hours} hrs</div>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-white p-3">
+                <div class="font-bold text-[#146c2e]">❄️ Cold-Storage Net Gain</div>
+                <div class="mt-1 text-lg font-extrabold text-[#146c2e]">${INR(weather.economics.net_extra_profit_total_inr)}</div>
+                <div class="text-[11px] text-slate-600">Fee: ₹${weather.economics.storage_fee_per_kg_week}/kg/wk</div>
+              </div>
+              <div class="rounded-xl border border-amber-200 bg-white p-3">
+                <div class="font-bold text-amber-900">🏭 Nearest Cold Storage</div>
+                <div class="mt-1 font-extrabold text-slate-900">${esc(weather.nearby_cold_storages?.[0]?.name || 'KSWC Hub')}</div>
+                <div class="text-[11px] text-[#146c2e] font-bold">${esc(weather.nearby_cold_storages?.[0]?.govt_subsidy || '')}</div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-white p-3 text-xs text-slate-800">
+              <strong class="text-[#146c2e]">🤖 AI Verdict: </strong>${esc(weather.economics.summary)}
+            </div>
+          </div>
+
+          <!-- Chart.js Past -> Future Timeline -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold text-slate-900 mb-3">Past (30d) → Present → Future (+14d XGBoost Forecast)</h3>
+            <canvas id="priceChart" height="95"></canvas>
+          </div>
+        </div>`;
+
+      // Render Chart.js graph
+      if (state.chartInstance) state.chartInstance.destroy();
+      const labels = [
+        ...intel.historical_series.map((h) => h.date.slice(5)),
+        ...intel.forecast_series.map((f) => f.date.slice(5)),
+      ];
+      const pastData = [
+        ...intel.historical_series.map((h) => h.price),
+        ...intel.forecast_series.map(() => null),
+      ];
+      const futData = [
+        ...intel.historical_series.slice(0, -1).map(() => null),
+        intel.historical_series[intel.historical_series.length - 1]?.price || null,
+        ...intel.forecast_series.map((f) => f.predicted_price),
+      ];
+      state.chartInstance = new Chart(document.getElementById('priceChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'PAST Historical (₹/kg)', data: pastData, borderColor: '#3b2109', tension: 0.3, pointRadius: 1.5 },
+            { label: 'FUTURE XGBoost Forecast (₹/kg)', data: futData, borderColor: '#146c2e', borderDash: [6, 4], tension: 0.3, pointRadius: 2.5 },
+          ],
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } },
+      });
+    }
+
+    // ==================== TAB 3: AI CROP DISEASE DOCTOR + GOVT MSP & SCHEMES ====================
+    async function renderDoctorMspTab(el) {
+      const msp = await apiFetch('/api/smart/msp-schemes');
+      el.innerHTML = `
+        <div class="space-y-6">
+          <!-- FEATURE #3: AI CROP DISEASE PHOTO DOCTOR -->
+          <div class="grid gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-5 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm space-y-3">
+              <h3 class="text-base font-extrabold text-slate-900">🩺 AI Crop Disease Photo Doctor (22 Languages)</h3>
+              <p class="text-xs text-slate-500">Upload a leaf photo or tap a 1-click demo sample — speaks the remedy in your selected language!</p>
+              <select id="docCrop" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+                ${['Tomato','Paddy','Arecanut','Onion','Green Chilli','Potato','Maize'].map(c => `<option>${c}</option>`).join('')}
+              </select>
+              <label class="block cursor-pointer rounded-2xl border-2 border-dashed border-[#146c2e]/50 bg-emerald-50/70 p-5 text-center text-xs font-extrabold text-[#146c2e]">
+                📸 Upload / Take Crop Leaf Photo (+15 Free Pts)
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="runCropDoctorUpload(event)" />
+              </label>
+              <div class="grid grid-cols-3 gap-2 text-[11px] font-bold">
+                <button onclick="runCropDoctorSample('blight')" class="rounded-lg bg-rose-700 py-2 text-white">🍂 Blight</button>
+                <button onclick="runCropDoctorSample('chlorosis')" class="rounded-lg bg-[#d48f08] py-2 text-white">🌾 Yellow</button>
+                <button onclick="runCropDoctorSample('healthy')" class="rounded-lg bg-[#146c2e] py-2 text-white">🌿 Healthy</button>
+              </div>
+            </div>
+            <div id="docResultBox" class="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex items-center justify-center text-xs text-slate-500">
+              Select a leaf photo or tap a Quick Demo button to run AI Crop Doctor &amp; hear the voice remedy!
+            </div>
+          </div>
+
+          <!-- FEATURE #5: OFFICIAL GOVT MSP GUARDRAIL & SUBSIDY MATCHER -->
+          <div class="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">🏛️ Official 2025-26 Govt MSP Guardrail &amp; Matched Schemes</h3>
+                <p class="text-xs text-slate-500">Matched for ${esc(msp.farmer_profile.district)}, ${esc(msp.farmer_profile.state)} (${msp.farmer_profile.farm_size_acres || 3.5} acres)</p>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <select id="mspCheckCrop" class="rounded-lg border border-slate-300 px-2 py-1.5 font-bold">
+                  ${msp.msp_rates.map(m => `<option>${esc(m.crop_name)}</option>`).join('')}
+                </select>
+                <input id="mspCheckPrice" type="number" value="19" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 font-bold" />
+                <button onclick="checkMspOffer()" class="rounded-lg bg-[#146c2e] px-3 py-1.5 font-extrabold text-white">Check MSP</button>
+              </div>
+            </div>
+            <div id="mspCheckResult" class="hidden rounded-xl border p-3 text-xs font-bold"></div>
+
+            <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3 text-xs">
+              ${msp.eligible_schemes.map((s) => `
+                <div class="rounded-xl border border-slate-200 bg-amber-50/40 p-4 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="flex justify-between items-center">
+                      <span class="rounded-full bg-[#d48f08] px-2 py-0.5 text-[10px] font-extrabold text-white">${esc(s.badge)}</span>
+                      <span class="text-[11px] font-extrabold text-[#146c2e]">${esc(s.eligibility_match)}</span>
+                    </div>
+                    <div class="mt-1.5 font-extrabold text-slate-900">${esc(s.name)}</div>
+                    <div class="mt-1 rounded bg-emerald-50 border border-emerald-200 px-2 py-1 font-bold text-[#146c2e]">${esc(s.benefit)}</div>
+                    <p class="mt-1 text-slate-600">${esc(s.reason)}</p>
+                  </div>
+                  <a href="${esc(s.portal)}" target="_blank" class="rounded-lg bg-[#3b2109] py-1.5 text-center font-bold text-[#f4cf72]">Open Official Portal ↗</a>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function runCropDoctorUpload(e) {
+      const file = e.target.files?.[0];
+      if (file) await submitCropDoctorBlob(file, file.name);
+    }
+
+    async function runCropDoctorSample(kind) {
+      const c = document.createElement('canvas');
+      c.width = 140; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = kind === 'chlorosis' ? '#d9c441' : '#358032';
+      ctx.fillRect(0, 0, 140, 140);
+      if (kind === 'blight') {
+        ctx.fillStyle = '#6b3e1e';
+        for (let i = 0; i < 16; i++) { ctx.beginPath(); ctx.arc(20 + (i*21)%100, 20 + (i*29)%100, 13, 0, Math.PI*2); ctx.fill(); }
+      }
+      c.toBlob((blob) => submitCropDoctorBlob(blob, `sample_${kind}.jpg`), 'image/jpeg', 0.9);
+    }
+
+    async function submitCropDoctorBlob(blob, filename) {
+      const box = document.getElementById('docResultBox');
+      box.innerHTML = `<div class="text-xs font-bold text-[#146c2e]">Analyzing crop photo &amp; translating voice remedy...</div>`;
+      const fd = new FormData();
+      fd.append('file', blob, filename);
+      fd.append('crop_name', document.getElementById('docCrop').value);
+      fd.append('language', state.lang);
+      try {
+        const d = await apiFetch('/api/smart/crop-doctor', { method: 'POST', body: fd });
+        const spoken = d.localized?.voice_script || d.voice_summary_en;
+        box.innerHTML = `
+          <div class="w-full space-y-3 text-xs">
+            <div class="rounded-xl border ${d.is_healthy ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'} p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">${esc(d.localized?.disease_name || d.disease_name)}</div>
+                <div class="text-slate-600">${esc(d.severity)} • ${d.confidence_pct}% Confidence</div>
+              </div>
+              <button onclick='speakText(${JSON.stringify(spoken)}, "${esc(state.lang)}")' class="rounded-xl bg-[#146c2e] px-3.5 py-2 font-extrabold text-white">🔊 Hear Remedy</button>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">${esc(spoken)}</div>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <div class="rounded-lg border border-emerald-200 p-2.5"><strong>🌿 Organic:</strong> ${esc(d.localized?.organic_remedy || d.organic_remedy)}</div>
+              <div class="rounded-lg border border-blue-200 p-2.5"><strong>🧪 Treatment:</strong> ${esc(d.localized?.chemical_remedy || d.chemical_remedy)}</div>
+            </div>
+            ${d.recommended_product ? `
+              <div class="flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50/70 p-3">
+                <div><strong>Matched Store Input:</strong> ${esc(d.recommended_product.name)} (${INR(d.recommended_product.price_inr)})</div>
+                <button onclick="orderEquipment(${d.recommended_product.id}, ${d.recommended_product.max_points_redeemable})" class="rounded-lg bg-[#d48f08] px-3 py-1.5 font-extrabold text-white">1-Tap Order</button>
+              </div>` : ''}
+          </div>`;
+        speakText(spoken, state.lang);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function checkMspOffer() {
+      const crop = document.getElementById('mspCheckCrop').value;
+      const price = document.getElementById('mspCheckPrice').value;
+      const res = await apiFetch(`/api/smart/msp-rates?crop=${encodeURIComponent(crop)}&offered_price=${encodeURIComponent(price)}`);
+      const m = res.msp;
+      const box = document.getElementById('mspCheckResult');
+      box.className = `rounded-xl border p-3 text-xs font-bold ${m.status === 'below_msp' ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'}`;
+      box.textContent = m.guardrail_message;
+      box.classList.remove('hidden');
+    }
+
+    // ==================== TAB 4: SCAM SHIELD ====================
+    async function renderScamsTab(el) {
+      const radar = await apiFetch('/api/scams/radar');
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-rose-900">🛡️ AI Middleman Offer &amp; WhatsApp Scam Analyzer (0–100 Risk)</h3>
+            <div class="grid gap-3 sm:grid-cols-3 text-xs">
+              <input id="scamCrop" value="Tomato" placeholder="Crop" class="rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+              <input id="scamPrice" type="number" value="12" placeholder="Offered ₹/kg" class="rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+              <select id="scamPay" class="rounded-lg border border-slate-300 px-3 py-2 font-bold">
+                <option value="upi_qr_scan">Asked to Scan UPI QR &amp; Enter PIN</option>
+                <option value="post_dated_cheque">Post-Dated Cheque</option>
+                <option value="instant_wallet">MandiDirect Prepaid Wallet</option>
+              </select>
+            </div>
+            <textarea id="scamMsg" rows="2" class="w-full rounded-lg border border-slate-300 p-2.5 text-xs">Send ₹1500 truck loading token first via UPI QR to receive full harvest payment.</textarea>
+            <button onclick="analyzeScam()" class="rounded-xl bg-rose-700 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-rose-800">Scan Offer for Fraud</button>
+            <div id="scamOut" class="hidden rounded-xl border p-4 text-xs"></div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 text-xs">
+            ${(radar.reports || []).map((r) => `
+              <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-1">
+                <div class="flex justify-between"><span class="font-extrabold text-rose-800">${esc(r.title)}</span><span class="rounded bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800 uppercase">${esc(r.severity)}</span></div>
+                <p class="text-slate-700">${esc(r.description)}</p>
+                <p class="text-[#146c2e] font-bold">🛡️ Stay Safe: ${esc(r.how_to_stay_safe)}</p>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    async function analyzeScam() {
+      try {
+        const res = await apiFetch('/api/scams/analyze', {
+          method: 'POST',
+          body: JSON.stringify({
+            crop_name: document.getElementById('scamCrop').value,
+            district: 'Shivamogga',
+            offered_price_per_kg: parseFloat(document.getElementById('scamPrice').value),
+            payment_method: document.getElementById('scamPay').value,
+            message: document.getElementById('scamMsg').value,
+          }),
+        });
+        const box = document.getElementById('scamOut');
+        box.className = `rounded-xl border p-4 text-xs ${res.risk_score >= 60 ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-emerald-300 bg-emerald-50 text-emerald-900'}`;
+        box.innerHTML = `<div class="text-base font-extrabold">Risk Score: ${res.risk_score}/100 — ${esc(res.verdict)}</div><div class="mt-1">${esc(res.advice)}</div>`;
+        box.classList.remove('hidden');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ==================== TAB 5: FARMER TOOLS & REWARDS ====================
+    async function renderStoreTab(el) {
+      const [rew, eq] = await Promise.all([apiFetch('/api/rewards'), apiFetch('/api/equipment')]);
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="rounded-2xl bg-gradient-to-r from-[#146c2e] to-[#3b2109] p-5 text-white flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs uppercase text-[#f4cf72] font-bold">Free Farmer Loyalty Credits (Not Loans • 1 pt = ₹1 Discount)</div>
+              <div class="text-3xl font-extrabold mt-1">${rew.reward_points} Reward Points</div>
+            </div>
+            <div class="text-xs max-w-md text-amber-100">${esc(rew.policy_notice)}</div>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3 text-xs">
+            ${(eq.equipment || []).map((item) => `
+              <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col justify-between space-y-2">
+                <div>
+                  <span class="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">${esc(item.sponsor_badge || item.brand)}</span>
+                  <div class="mt-1.5 text-sm font-extrabold text-slate-900">${esc(item.name)}</div>
+                  <div class="text-slate-500 mt-0.5">${esc(item.description)}</div>
+                </div>
+                <div class="pt-2 border-t flex items-center justify-between">
+                  <div>
+                    <div class="text-base font-extrabold text-[#146c2e]">${INR(item.farmer_exclusive_price)}</div>
+                    <div class="text-[10px] text-slate-500">Redeem up to ${item.max_points_redeemable} pts</div>
+                  </div>
+                  <button onclick="orderEquipment(${item.id}, ${item.max_points_redeemable})" class="rounded-lg bg-[#d48f08] px-3 py-2 font-extrabold text-white">Order</button>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    async function orderEquipment(id, maxPts) {
+      try {
+        const pts = Math.min(state.user?.reward_points || 0, maxPts || 0);
+        const res = await apiFetch('/api/equipment/order', {
+          method: 'POST',
+          body: JSON.stringify({ equipment_id: id, quantity: 1, points_to_redeem: pts }),
+        });
+        showToast(res.message, 'success');
+        const me = await apiFetch('/api/auth/me');
+        state.user = me.user;
+        if (state.activeTab === 'store') await switchTab('store');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ==================== TAB 6: BUYER EXCLUSIVE ASSESS & BUY ====================
+    async function renderBuyerSpaceTab(el) {
+      const data = await apiFetch('/api/buyer/marketplace');
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid gap-3 grid-cols-2 md:grid-cols-4 text-xs">
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-4"><div class="text-blue-700 font-bold">Wallet Balance</div><div class="text-xl font-extrabold text-blue-950">${INR(data.wallet_balance)}</div></div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4"><div class="text-emerald-700 font-bold">Open Lots</div><div class="text-xl font-extrabold text-emerald-950">${data.stats.open_lots}</div></div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-4"><div class="text-amber-700 font-bold">Approved By Me</div><div class="text-xl font-extrabold text-amber-950">${data.stats.approved_by_me}</div></div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4"><div class="text-slate-600 font-bold">Completed Purchases</div><div class="text-xl font-extrabold">${data.stats.my_completed_purchases}</div></div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 text-xs">
+            ${(data.listings || []).map((l) => {
+              const approved = l.my_assessment?.assessment_status === 'approved';
+              return `
+                <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <div class="font-extrabold text-base text-slate-900">${esc(l.crop_name)} (${l.quantity_kg} kg)</div>
+                      <div class="text-slate-500">Farmer: ${esc(l.farmer_name)} • Phone: <strong>${esc(l.farmer_phone)}</strong> • ${esc(l.district)}</div>
+                    </div>
+                    <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-extrabold text-[#146c2e]">AI ${esc(l.quality_grade)} (${l.ai_quality_score}%)</span>
+                  </div>
+                  <div class="flex justify-between rounded-lg bg-slate-50 p-2.5">
+                    <span>Expected: <strong>${INR(l.expected_price_per_kg)}/kg</strong></span>
+                    <span>Top Bid: <strong class="text-[#146c2e]">${INR(l.current_highest_bid || l.expected_price_per_kg)}/kg</strong></span>
+                  </div>
+                  ${(state.user?.role === 'buyer' && l.status === 'open') ? `
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="buyerApproveLot(${l.id})" class="rounded-xl border-2 border-blue-600 bg-blue-50 py-2 font-extrabold text-blue-800 hover:bg-blue-100">
+                        ${approved ? '✅ Assessment Approved' : 'Step 1: Assess & Approve'}
+                      </button>
+                      <button onclick="buyerBuyNow(${l.id}, ${Math.max(l.expected_price_per_kg, l.current_highest_bid || 0)})" ${approved ? '' : 'disabled'}
+                        class="rounded-xl py-2 font-extrabold ${approved ? 'bg-[#146c2e] text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                        Step 2: Accept &amp; Buy
+                      </button>
+                    </div>` : '<div class="text-center text-slate-500 font-bold">Audit View / Closed Lot</div>'}
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-xs">
+            <h3 class="text-sm font-extrabold text-slate-900 mb-3">Verified Purchases &amp; QR Traceability Passports</h3>
+            <div class="space-y-2">
+              ${(data.purchases || []).map((p) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3">
+                  <div><strong class="font-mono">${esc(p.receipt_number)}</strong> • ${esc(p.crop_name)} (${p.quantity_kg} kg) • <strong class="text-[#146c2e]">${INR(p.total_amount)}</strong></div>
+                  <button onclick="openTraceModal('${esc(p.receipt_number)}')" class="rounded-lg bg-[#146c2e] px-3 py-1.5 font-extrabold text-white">QR Passport &amp; PDF</button>
+                </div>`).join('') || '<div class="text-slate-500">No purchases yet.</div>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function buyerApproveLot(id) {
+      try {
+        const res = await apiFetch(`/api/buyer/listings/${id}/assess`, {
+          method: 'POST',
+          body: JSON.stringify({ assessment_status: 'approved', buyer_rating: 5, notes: 'Verified grade, freshness & weight' }),
+        });
+        showToast(res.message, 'success');
+        await switchTab('buyer_space');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function buyerBuyNow(id, price) {
+      try {
+        const res = await apiFetch(`/api/buyer/listings/${id}/buy-now`, {
+          method: 'POST',
+          body: JSON.stringify({ agreed_price_per_kg: price }),
+        });
+        showToast(res.message, 'success');
+        await switchTab('buyer_space');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ==================== TAB 7: BUYER PREPAID WALLET ====================
+    async function renderWalletTab(el) {
+      const [w, txs] = await Promise.all([apiFetch('/api/wallet'), apiFetch('/api/transactions')]);
+      el.innerHTML = `
+        <div class="space-y-6">
+          <div class="grid gap-5 lg:grid-cols-5">
+            <div class="lg:col-span-3 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-6 text-white">
+              <div class="text-[11px] font-bold text-emerald-300">HMAC-SHA256 VERIFIED BUYER PREPAID WALLET</div>
+              <div class="mt-4 text-xs text-blue-200">Available Balance</div>
+              <div class="text-4xl font-extrabold mt-1">${INR(w.balance)}</div>
+              <div class="mt-4 rounded-xl bg-white/10 p-3 text-xs text-blue-100">${esc(w.funding_policy)}</div>
+            </div>
+            <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 space-y-3 text-xs">
+              ${state.user?.role === 'admin' ? `
+                <div class="font-extrabold text-base text-[#3b2109]">🛡️ Admin Financial Audit Mode</div>
+                <p class="text-slate-600">Viewing combined Buyer Prepaid Wallet Pool &amp; HMAC-verified ledger. Farmers are strictly blocked (403).</p>
+              ` : `
+                <div class="font-extrabold text-base">Add Funds (Sandbox Razorpay / UPI)</div>
+                <input id="topupAmt" type="number" value="25000" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-bold" />
+                <button onclick="walletTopup()" class="w-full rounded-xl bg-blue-700 py-2.5 font-extrabold text-white hover:bg-blue-800">+ Simulate Verified Payment</button>
+              `}
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-xs">
+            <h3 class="text-sm font-extrabold mb-3">Digital Receipts, QR Passports &amp; Refunds</h3>
+            <div class="space-y-2">
+              ${(txs.transactions || []).map((t) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3">
+                  <div>
+                    <strong>${esc(t.crop_name)}</strong> (${t.quantity_kg} kg @ ${INR(t.price_per_kg)}/kg) — <strong class="text-[#146c2e]">${INR(t.total_amount)}</strong>
+                    <div class="text-[11px] text-slate-500">Receipt: <span class="font-mono">${esc(t.receipt_number)}</span> • ${esc(t.status).toUpperCase()}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button onclick="openTraceModal('${esc(t.receipt_number)}')" class="rounded-lg bg-[#146c2e] px-3 py-1.5 font-extrabold text-white">QR Passport &amp; PDF</button>
+                    ${t.status === 'completed' ? `<button onclick="refundTx(${t.id})" class="rounded-lg bg-amber-100 px-3 py-1.5 font-bold text-amber-900">Refund</button>` : ''}
+                  </div>
+                </div>`).join('') || '<div class="text-slate-500">No settled transactions yet.</div>'}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function walletTopup() {
+      const amount = parseFloat(document.getElementById('topupAmt').value);
+      try {
+        const res = await apiFetch('/api/wallet/topup', { method: 'POST', body: JSON.stringify({ amount, payment_method: 'UPI Sandbox (Razorpay)' }) });
+        showToast(res.message, 'success');
+        await switchTab('wallet');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function refundTx(txId) {
+      try {
+        const res = await apiFetch(`/api/transactions/${txId}/refund`, { method: 'POST' });
+        showToast(res.message, 'success');
+        await switchTab(state.activeTab);
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // ==================== TAB 8: ADMIN GOVERNANCE CENTER ====================
+    async function renderAdminTab(el) {
+      const d = await apiFetch('/api/admin/overview');
+      el.innerHTML = `
+        <div class="space-y-6 text-xs">
+          <div class="grid gap-3 grid-cols-2 md:grid-cols-4">
+            <div class="rounded-xl bg-[#3b2109] p-4 text-white"><div class="text-[#f4cf72]">Total Users</div><div class="text-2xl font-extrabold">${d.kpis.total_users} (${d.kpis.farmers_count}F / ${d.kpis.buyers_count}B)</div></div>
+            <div class="rounded-xl bg-[#146c2e] p-4 text-white"><div class="text-emerald-200">Settled GMV</div><div class="text-2xl font-extrabold">${INR(d.kpis.total_gmv_inr)}</div></div>
+            <div class="rounded-xl bg-blue-900 p-4 text-white"><div class="text-blue-200">Buyer Wallet Pool</div><div class="text-2xl font-extrabold">${INR(d.kpis.buyer_wallet_pool_inr)}</div></div>
+            <div class="rounded-xl bg-[#d48f08] p-4 text-white"><div class="text-amber-100">Active Lots / Bids</div><div class="text-2xl font-extrabold">${d.kpis.open_listings} / ${d.kpis.total_bids}</div></div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold mb-3">All Platform Users (Admin Full Oversight)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 uppercase text-[10px] text-slate-500"><tr><th class="p-2">Name</th><th class="p-2">Role</th><th class="p-2">Phone</th><th class="p-2">District</th><th class="p-2">Verified</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${d.users.map((u) => `<tr><td class="p-2 font-bold">${esc(u.name)}</td><td class="p-2 uppercase font-bold">${esc(u.role)}</td><td class="p-2 font-mono">${esc(u.phone)}</td><td class="p-2">${esc(u.district)}</td><td class="p-2">${u.is_verified ? '✅ Yes' : '⏳ Pending'}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-extrabold mb-3">Settled Trades &amp; QR Audit Trail</h3>
+            <div class="space-y-2">
+              ${d.transactions.map((t) => `
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3">
+                  <div><strong class="font-mono">${esc(t.receipt_number)}</strong> • ${esc(t.crop_name)} (${t.quantity_kg} kg) • <strong class="text-[#146c2e]">${INR(t.total_amount)}</strong></div>
+                  <div class="flex gap-2">
+                    <button onclick="openTraceModal('${esc(t.receipt_number)}')" class="rounded-lg bg-[#146c2e] px-3 py-1 font-extrabold text-white">QR Passport</button>
+                    ${t.status === 'completed' ? `<button onclick="refundTx(${t.id})" class="rounded-lg bg-rose-100 px-3 py-1 font-bold text-rose-800">Refund</button>` : '<span class="text-slate-400">Refunded</span>'}
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ==================== COMPLETE 22-LANGUAGE KISAN CALLING SYSTEM ====================
+    let _callTimerInt = null;
+    let _callSeconds = 0;
+    let _ringInterval = null;
+    let _recognition = null;
+    let _listening = false;
+    let _pendingCallbackGreet = '';
+
+    function openCallModal() {
+      document.getElementById('callModal').classList.remove('hidden');
+      const sel = document.getElementById('callLangSelect');
+      if (sel) sel.value = state.lang;
+      const phoneInp = document.getElementById('callbackPhone');
+      if (phoneInp && state.user?.phone) phoneInp.value = state.user.phone;
+    }
+
+    function closeCallModal() {
+      endVoiceCall();
+      stopRingtone();
+      document.getElementById('callModal').classList.add('hidden');
+    }
+
+    function switchCallTab(tab) {
+      ['live', 'callback', 'direct'].forEach((t) => {
+        document.getElementById('callPane' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('callTab' + t[0].toUpperCase() + t.slice(1));
+        btn.className = t === tab ? 'rounded-lg bg-[#e0a422] text-slate-950 py-2' : 'rounded-lg bg-white/15 text-white py-2 hover:bg-white/25';
+      });
+    }
+
+    function startCallClock() {
+      clearInterval(_callTimerInt);
+      _callSeconds = 0;
+      document.getElementById('callStatusPill').textContent = '● Connected Live';
+      _callTimerInt = setInterval(() => {
+        _callSeconds++;
+        const m = String(Math.floor(_callSeconds / 60)).padStart(2, '0');
+        const s = String(_callSeconds % 60).padStart(2, '0');
+        document.getElementById('callTimer').textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function endVoiceCall() {
+      stopAudio();
+      stopRingtone();
+      clearInterval(_callTimerInt);
+      if (_recognition && _listening) { try { _recognition.stop(); } catch {} }
+      _listening = false;
+      const micBtn = document.getElementById('btnMicSpeak');
+      if (micBtn) micBtn.textContent = '🎤 Tap to Speak';
+      const pill = document.getElementById('callStatusPill');
+      if (pill) pill.textContent = 'Call Ended / Ready';
+    }
+
+    function appendCallMsg(who, text) {
+      const box = document.getElementById('callTranscript');
+      box.innerHTML += `<div class="rounded-lg p-2.5 ${who === 'AI' ? 'bg-emerald-50 border border-emerald-200 text-slate-900' : 'bg-white border border-slate-200 text-right font-bold'}"><strong>${who}:</strong> ${esc(text)}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function startVoiceCall() {
+      switchCallTab('live');
+      startCallClock();
+      try {
+        const res = await apiFetch('/api/voice-call/start', { method: 'POST', body: JSON.stringify({ language: state.lang }) });
+        state.callId = res.call_id;
+        document.getElementById('callTranscript').innerHTML = '';
+        appendCallMsg('AI', res.spoken_text);
+        speakText(res.spoken_text, state.lang);
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function pressIvrDigit(digit, label) {
+      if (!_callTimerInt) startCallClock();
+      appendCallMsg('Keypad', `Pressed ${label}`);
+      try {
+        const res = await apiFetch('/api/voice-call/turn', {
+          method: 'POST',
+          body: JSON.stringify({ call_id: state.callId, language: state.lang, digit }),
+        });
+        appendCallMsg('AI', res.spoken_reply);
+        speakText(res.spoken_reply, res.language || state.lang);
+        if (res.action) {
+          showToast('Voice Agent completed your action!', 'success');
+          if (state.activeTab === 'bidding') switchTab('bidding');
+        }
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    async function sendCallTurn(preset) {
+      const inp = document.getElementById('callInput');
+      const text = preset || inp.value.trim();
+      if (!text) return;
+      if (!preset) inp.value = '';
+      if (!_callTimerInt) startCallClock();
+      appendCallMsg('You', text);
+      try {
+        const res = await apiFetch('/api/voice-call/turn', {
+          method: 'POST',
+          body: JSON.stringify({ call_id: state.callId, language: state.lang, spoken_input: text }),
+        });
+        appendCallMsg('AI', res.spoken_reply);
+        speakText(res.spoken_reply, res.language || state.lang);
+        if (res.action && state.activeTab === 'bidding') switchTab('bidding');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function toggleVoiceMic() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Microphone voice input requires Chrome/Edge/Safari. Use the IVR Keypad (1-6) or type below!', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btnMicSpeak');
+      if (_listening && _recognition) {
+        _recognition.stop();
+        _listening = false;
+        btn.textContent = '🎤 Tap to Speak';
+        return;
+      }
+      stopAudio();
+      const rec = new SpeechRec();
+      _recognition = rec;
+      rec.lang = state.lang === 'en' ? 'en-IN' : `${state.lang}-IN`;
+      rec.interimResults = false;
+      rec.onstart = () => {
+        _listening = true;
+        btn.textContent = '🔴 Listening...';
+      };
+      rec.onresult = (ev) => {
+        const heard = ev.results?.[0]?.[0]?.transcript || '';
+        if (heard) sendCallTurn(heard);
+      };
+      rec.onerror = () => {
+        showToast('Could not hear microphone clearly — try again or tap IVR buttons 1–6!', 'warning');
+      };
+      rec.onend = () => {
+        _listening = false;
+        btn.textContent = '🎤 Tap to Speak';
+      };
+      rec.start();
+    }
+
+    // Synthesized Smartphone Ringtone for Free Missed-Call Callback
+    function playRingtone() {
+      stopRingtone();
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const beep = () => {
+          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), gain = ctx.createGain();
+          osc1.frequency.value = 440; osc2.frequency.value = 480; gain.gain.value = 0.08;
+          osc1.connect(gain); osc2.connect(gain); gain.connect(ctx.destination);
+          osc1.start(); osc2.start();
+          setTimeout(() => { try { osc1.stop(); osc2.stop(); } catch {} }, 650);
+        };
+        beep();
+        _ringInterval = setInterval(beep, 1600);
+      } catch {}
+    }
+
+    function stopRingtone() {
+      clearInterval(_ringInterval);
+      _ringInterval = null;
+    }
+
+    async function triggerMissedCallCallback() {
+      const phone = document.getElementById('callbackPhone').value.replace(/\D/g, '').slice(-10);
+      if (phone.length < 10) {
+        showToast('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
+      try {
+        const res = await apiFetch('/api/voice-call/request-callback', {
+          method: 'POST',
+          body: JSON.stringify({ phone, language: state.lang }),
+        });
+        _pendingCallbackGreet = res.spoken_text;
+        state.callId = res.call_id;
+        document.getElementById('ringingTargetLabel').textContent = `MandiDirect Kisan AI calling +91 ${phone} (${state.lang.toUpperCase()})`;
+        document.getElementById('callbackRequestBox').classList.add('hidden');
+        document.getElementById('callbackRingingBox').classList.remove('hidden');
+        playRingtone();
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    function declineIncomingCallback() {
+      stopRingtone();
+      document.getElementById('callbackRingingBox').classList.add('hidden');
+      document.getElementById('callbackRequestBox').classList.remove('hidden');
+    }
+
+    function answerIncomingCallback() {
+      stopRingtone();
+      document.getElementById('callbackRingingBox').classList.add('hidden');
+      document.getElementById('callbackRequestBox').classList.remove('hidden');
+      switchCallTab('live');
+      startCallClock();
+      document.getElementById('callTranscript').innerHTML = '';
+      const greet = _pendingCallbackGreet || 'Namaste! Free callback from 1800-120-2474 connected!';
+      appendCallMsg('AI', greet);
+      speakText(greet, state.lang);
+    }
+
+    // ==================== QR TRACEABILITY PASSPORT ====================
+    async function openTraceModal(receiptNo) {
+      document.getElementById('traceModal').classList.remove('hidden');
+      await renderTraceability(receiptNo, 'traceModalBody', false);
+    }
+
+    function closeTraceModal() {
+      document.getElementById('traceModal').classList.add('hidden');
+    }
+
+    async function renderTraceability(receiptNo, targetId, standalone) {
+      const box = document.getElementById(targetId);
+      box.innerHTML = `<div class="p-10 text-center text-sm font-bold text-slate-500">Generating QR Traceability Passport...</div>`;
+      try {
+        const origin = encodeURIComponent(window.location.origin === 'null' ? 'http://127.0.0.1:5500' : window.location.origin);
+        const p = await apiFetch(`/api/traceability/${encodeURIComponent(receiptNo)}?origin=${origin}`);
+        box.innerHTML = `
+          <div class="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-xl">
+            <div class="bg-gradient-to-r from-[#3b2109] via-[#146c2e] to-[#19572a] p-5 text-white flex justify-between items-start">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-[#f4cf72]">MANDIDIRECT FARM-TO-FORK TRACEABILITY PASSPORT</div>
+                <h3 class="font-display text-xl font-bold mt-1">Verified Direct-from-Farmer Invoice</h3>
+                <div class="text-xs text-emerald-100">Receipt #${esc(p.receipt_number)} • HMAC-SHA256 Verified</div>
+              </div>
+              ${!standalone ? `<button onclick="closeTraceModal()" class="rounded bg-white/15 px-2.5 py-1 text-xs font-bold no-print">✕</button>` : ''}
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <div class="grid sm:grid-cols-12 gap-4 items-center rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                <div class="sm:col-span-4 flex flex-col items-center">
+                  <img src="${p.qr_svg_data_uri}" alt="QR Code" class="h-36 w-36 rounded-lg border-2 border-[#146c2e] bg-white p-2" />
+                  <span class="mt-1.5 text-[10px] font-extrabold text-[#146c2e]">SCAN WITH PHONE CAMERA</span>
+                </div>
+                <div class="sm:col-span-8 space-y-2">
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="rounded-full bg-[#146c2e] px-3 py-1 font-extrabold text-white">✅ HMAC-SHA256 AUTHENTIC</span>
+                    <span class="rounded-full bg-[#d48f08] px-3 py-1 font-extrabold text-white">ZERO MIDDLEMAN</span>
+                  </div>
+                  <div class="text-base font-extrabold text-slate-900">${esc(p.produce.crop_name)} — ${p.produce.quantity_kg} kg @ ${INR(p.pricing.price_per_kg)}/kg</div>
+                  <div class="text-lg font-extrabold text-[#146c2e]">Total Settled: ${INR(p.pricing.total_amount_inr)}</div>
+                  <div class="text-slate-700">Origin: <strong>${esc(p.origin.farmer_name)}</strong> (${esc(p.origin.district)}, ${esc(p.origin.state)}) • 🔒 ${esc(p.origin.privacy_note)}</div>
+                  <div class="text-slate-700">Buyer: <strong>${esc(p.buyer.business_name)}</strong> • AI Grade: <strong>${esc(p.produce.quality_grade)} (${p.produce.ai_quality_score}/100)</strong></div>
+                </div>
+              </div>
+              <div class="rounded-xl bg-slate-900 p-3 font-mono text-[10px] text-emerald-300 break-all">HMAC-SHA256: ${esc(p.verification_hash)}</div>
+              <div class="flex flex-wrap gap-2 no-print">
+                <button onclick="window.print()" class="rounded-xl bg-[#146c2e] px-4 py-2 font-extrabold text-white">🖨️ Print / Save PDF Invoice</button>
+                ${standalone ? `<a href="./index.html" class="rounded-xl bg-[#3b2109] px-4 py-2 font-extrabold text-[#f4cf72]">Enter MandiDirect App →</a>` : ''}
+              </div>
+            </div>
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<div class="p-6 text-center text-rose-700 font-bold">${esc(err.message)}</div>`;
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
